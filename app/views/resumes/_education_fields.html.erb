@@ -1,19 +1,11 @@
-<div class="nested-fields">
-  <div class="left-col2">
-    <b>Level *</b>
-    <%= f.input :level, label: false, :input_html => {:style => 'width: 80px'}, placeholder: "Level" %>
+<%# One education row in the resume form. Locals: f (fields builder for an Education). %>
+<div class="rounded-md border border-gray-200 p-4" data-nested-form-item data-new-record="<%= f.object.new_record? %>">
+  <div class="grid gap-4 sm:grid-cols-4">
+    <div><%= f.label :level, "Level *", class: "label" %><%= f.text_field :level, class: "input", placeholder: "Bachelor" %></div>
+    <div class="sm:col-span-2"><%= f.label :institute, "Institute *", class: "label" %><%= f.text_field :institute, class: "input", placeholder: "Tribhuvan University" %></div>
+    <div><%= f.label :year, "Completed *", class: "label" %><%= f.text_field :year, class: "input", placeholder: "2018" %></div>
+    <div><%= f.label :percentage, "Percentage / GPA *", class: "label" %><%= f.text_field :percentage, class: "input", placeholder: "78 or 3.5" %></div>
   </div>
-  <div class="center-col1">
-    <b>Institute *</b>
-    <%= f.input :institute, label: false, :input_html => {:style => 'width: 270px'}, placeholder: "ABC Institute" %>
-  </div>
-  <div class="center-col2">
-    <b>Completed Year *</b>
-    <%= f.input :year, :as => :string, label: false, :input_html => {:style => 'width: 270px', 'data-provide': 'datepicker'}, placeholder: "Month-Date-Year" %>
-  </div>
-  <div class="right-col2">
-    <b>Percentage/GPA *</b>
-    <%= f.input :percentage, label: false, :input_html => {:style => 'width: 280px'}, placeholder: "78 or 3.5 " %>
-  </div>
-  <%= link_to_remove_association 'Remove Education Detail', f, class: 'btn btn-danger btn-xs' %>
+  <%= f.hidden_field :_destroy %>
+  <button type="button" class="btn-link-danger mt-3" data-action="nested-form#remove">Remove education</button>
 </div>

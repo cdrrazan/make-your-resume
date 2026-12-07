@@ -1,4 +1,8 @@
-<center><h1>make-your-resume!</h1></center>
-<hr/><br>
-<h3><u>Please edit your details.</u></h3>
-<%= render 'form' %>
+<% content_for :title, "Edit resume · make-your-resume" %>
+
+<div class="mb-8">
+  <h1 class="text-3xl font-bold">Edit your resume</h1>
+  <p class="mt-1 text-gray-600">Fields marked with * are required.</p>
+</div>
+
+<%= render "form" %>
