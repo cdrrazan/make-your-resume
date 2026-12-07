@@ -3,7 +3,10 @@ Rails.application.routes.draw do
 
   devise_for :users
 
-  mount RailsAdmin::Engine => "/myc-adminit", as: "rails_admin"
+  # RailsAdmin is only reachable by signed-in admins; everyone else gets a 404.
+  authenticated :user, ->(user) { user.admin? } do
+    mount RailsAdmin::Engine => "/myc-adminit", as: "rails_admin"
+  end
 
   resources :resumes
   get "my_cv" => "resumes#show"

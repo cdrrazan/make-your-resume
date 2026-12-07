@@ -22,6 +22,8 @@ gem "tailwindcss-rails"
 gem "devise"
 # Admin dashboard [https://github.com/railsadminteam/rails_admin]
 gem "rails_admin", "~> 3.3"
+# Compiles RailsAdmin's Sass stylesheet with the standalone Dart Sass binary [https://github.com/rails/dartsass-rails]
+gem "dartsass-rails"
 # Country dropdown for the resume address [https://github.com/countries/country_select]
 gem "country_select"
 # Renders the resume PDF with headless Chrome through Puppeteer [https://github.com/Studiosity/grover]
