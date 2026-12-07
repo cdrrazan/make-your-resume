@@ -55,6 +55,20 @@ RSpec.describe "Resumes" do
       end
     end
 
+    describe "GET /resumes/:id.pdf" do
+      it "sends the user's resume as an inline PDF" do
+        resume = create(:resume, user: user, fname: "asha")
+        allow(ResumePdf).to receive(:new).and_return(instance_double(ResumePdf, render: "%PDF-1.7"))
+
+        get resume_path(resume, format: :pdf)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq("application/pdf")
+        expect(response.headers["Content-Disposition"]).to include("inline", "resume_asha.pdf")
+        expect(response.body).to eq("%PDF-1.7")
+      end
+    end
+
     describe "GET /resumes" do
       it "redirects to the user's resume" do
         get resumes_path
