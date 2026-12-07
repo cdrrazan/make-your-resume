@@ -24,7 +24,7 @@ class Experience < ApplicationRecord
 
   validates :company, :position, :jobdetail, :startdate, presence: true
 
-  has_many :projects, dependent: :destroy
+  has_many :projects, inverse_of: :experience, dependent: :destroy
 
   # Lets the resume form create, update and remove projects inside each
   # experience in a single submission (Cocoon nested fields).

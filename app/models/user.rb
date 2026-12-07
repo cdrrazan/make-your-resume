@@ -17,19 +17,15 @@
 #  last_sign_in_ip        :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
+#  admin                  :boolean          default(FALSE), not null
 #
 
 # An account holder, authenticated with Devise. Owns at most one {Resume}.
+#
+# Users with +admin+ set can open the RailsAdmin dashboard.
 class User < ApplicationRecord
-  # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable and :omniauthable
-
-  has_one :resume
+  has_one :resume, dependent: :destroy
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :trackable, :validatable
-  # NOTE: this bare symbol is a no-op. It isn't passed to +devise+, so the
-  # confirmable module is not enabled (and the users table has no
-  # confirmation columns).
-  :confirmable
 end

@@ -43,5 +43,25 @@ class Resume < ApplicationRecord
             presence: true
 
   # A resume needs at least one education and one experience entry.
-  validates_presence_of :educations, :experiences
+  validates :educations, :experiences, presence: true
+
+  # The name as printed on the resume, capitalized, skipping a blank middle
+  # name.
+  #
+  # @return [String]
+  # @example
+  #   Resume.new(fname: "asha", mname: "", lname: "gurung").full_name #=> "Asha Gurung"
+  def full_name
+    [ fname, mname, lname ].compact_blank.map(&:capitalize).join(" ")
+  end
+
+  # The country's display name.
+  #
+  # New resumes store an ISO 3166 code from the country dropdown; resumes
+  # saved before it store the name as typed, which is returned unchanged.
+  #
+  # @return [String, nil]
+  def country_name
+    ISO3166::Country[country]&.common_name || country
+  end
 end
