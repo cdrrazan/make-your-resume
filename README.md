@@ -4,10 +4,10 @@
 
 [![CI](https://github.com/cdrrazan/make-your-resume/actions/workflows/ci.yml/badge.svg)](https://github.com/cdrrazan/make-your-resume/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
-[![Ruby](https://img.shields.io/badge/Ruby-2.6.5-CC342D?logo=ruby&logoColor=white)](.ruby-version)
-[![Rails](https://img.shields.io/badge/Rails-5.2.4-D30001?logo=rubyonrails&logoColor=white)](Gemfile.lock)
+[![Ruby](https://img.shields.io/badge/Ruby-3.4.13-CC342D?logo=ruby&logoColor=white)](.ruby-version)
+[![Rails](https://img.shields.io/badge/Rails-8.1-D30001?logo=rubyonrails&logoColor=white)](Gemfile.lock)
 
-make-your-resume is a self-hostable Rails app for building a personal resume. You sign up, enter your contact details, education, work experience and projects in one form, and the app stores them and renders your resume as a downloadable PDF.
+make-your-resume is a self-hostable Rails app for building a personal resume. You sign up, enter your contact details, education, work experience and projects in one form, and the app stores them and renders your resume as a page and as a downloadable PDF.
 
 ## Table of contents
 
@@ -28,40 +28,42 @@ make-your-resume is a self-hostable Rails app for building a personal resume. Yo
 
 | | Feature |
 |---|---|
-| 🔐 | Sign up, sign in and password reset with Devise |
-| 📝 | One resume per user, with personal details, skills and interests |
-| 🎓 | Any number of education entries, added and removed in place (Cocoon nested forms) |
-| 💼 | Any number of work experiences, each with its own projects |
-| 📄 | Download the resume as a PDF, rendered by wicked_pdf and wkhtmltopdf |
-| 🛠️ | Admin dashboard powered by RailsAdmin |
+| 🔐 | Sign up, log in, reset your password and delete your account (Devise) |
+| 📝 | One resume per user: personal details, contact info, skills and interests |
+| 🎓 | Any number of education entries, added and removed in place |
+| 💼 | Any number of jobs, each with its own projects, plus "I currently work here" |
+| 📄 | Download the resume as an A4 PDF, rendered by headless Chrome |
+| 🛠️ | Admin dashboard (RailsAdmin) for users flagged as admins |
+| 🔒 | Every resume action is scoped to the signed-in user |
 
 ## Tech stack
 
 | Layer | Technology | Version |
 |---|---|---|
-| Language | Ruby | 2.6.5 |
-| Framework | Ruby on Rails | 5.2.4.2 |
-| Database | PostgreSQL (`pg` gem) | 0.21.0 |
-| Web server | Puma | 3.12.1 |
-| Authentication | Devise | 4.6.2 |
-| Forms | Simple Form + Cocoon | 4.1.0 / 1.2.14 |
-| PDF | wicked_pdf + wkhtmltopdf-binary | 1.4.0 |
-| Admin | RailsAdmin | 1.4.3 |
-| UI | Bootstrap 3 (`bootstrap-sass`), jQuery, Turbolinks | 3.4.1 |
-| Tests | RSpec (`rspec-rails`) | 3.8.2 |
-| Lint | RuboCop | 0.72.0 |
-| Deploy | Capistrano + Puma, Docker Compose | |
+| Language | Ruby | 3.4.13 |
+| Framework | Ruby on Rails | 8.1 |
+| Database | PostgreSQL (`pg`) | 1.7 |
+| Front end | Hotwire (Turbo + Stimulus), importmap, Tailwind CSS 4 | |
+| Assets | Propshaft | |
+| Authentication | Devise | 5.0 |
+| PDF | Grover + Puppeteer (headless Chrome) | 2.0 / 24 |
+| Admin | RailsAdmin (+ dartsass-rails for its styles) | 3.3 |
+| Jobs, cache, cable | Solid Queue, Solid Cache, Solid Cable | |
+| Tests | RSpec, FactoryBot, Capybara | |
+| Quality | RuboCop (rails-omakase), Brakeman, bundler-audit | |
+| Deploy | Kamal 2, Docker, Thruster | |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Browser -->|HTML / PDF requests| Puma
-    Puma --> Rails[Rails app]
+    Browser -->|HTML, Turbo| Rails[Rails 8.1 app]
     Rails --> Devise[Devise auth]
     Rails --> ResumesController
-    Rails --> RailsAdmin[RailsAdmin /myc-adminit]
-    ResumesController -->|format.pdf| WickedPDF[wicked_pdf + wkhtmltopdf]
+    Rails -->|admins only| RailsAdmin[RailsAdmin /myc-adminit]
+    ResumesController -->|format.pdf| ResumePdf
+    ResumePdf -->|HTML + inlined Tailwind| Grover[Grover / Puppeteer]
+    Grover --> Chrome[Headless Chrome]
     ResumesController --> Models
     subgraph Models
         User -->|has_one| Resume
@@ -78,95 +80,110 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture.
 
 ### Prerequisites
 
-- Ruby **2.6.5** (pinned in `.ruby-version` and the `Gemfile`)
-- Bundler **1.17.3** (the version that wrote `Gemfile.lock`)
+- Ruby **3.4.13** (pinned in `.ruby-version`)
 - PostgreSQL, running locally and reachable by your system user
-- A JavaScript runtime for the asset pipeline (`therubyracer` is bundled; Node.js also works)
+- Node.js **22** (pinned in `.nvmrc`) and npm, for Puppeteer and RailsAdmin's styles
+- Google Chrome or Chromium. `npm install` downloads one for Puppeteer; to use a system install instead, set `PUPPETEER_EXECUTABLE_PATH`
 
 ### Installation
 
 ```bash
 git clone https://github.com/cdrrazan/make-your-resume.git
 cd make-your-resume
-gem install bundler -v 1.17.3
-bundle install
-bin/rails db:setup
+npm install
+bin/setup
 ```
 
-`config/database.yml` connects to `resumes_development` and `resumes_test` over the local PostgreSQL socket with no username or password, so your system user needs a PostgreSQL role.
+`bin/setup` installs gems, prepares the database and starts the dev server. Use `bin/setup --skip-server` to only set things up.
 
-There's also a helper script that installs gems, starts PostgreSQL with `sudo service postgresql start` (Linux) and prepares the database before starting the server:
+`config/database.yml` connects to `resumes_development` and `resumes_test` over the local PostgreSQL socket as your system user. Set `DATABASE_URL` to point somewhere else.
+
+### Credentials
+
+The app needs no secrets locally. For production, Rails reads `secret_key_base` from `config/credentials.yml.enc`, which is unlocked by `config/master.key` (gitignored) or the `RAILS_MASTER_KEY` environment variable. If you don't have the key, create your own credentials:
 
 ```bash
-chmod +x make-your-resume.sh
-./make-your-resume.sh
+rm config/credentials.yml.enc
+bin/rails credentials:edit
 ```
 
 ### Configuration
 
-The app runs locally without any environment variables. The variables it reads in production are listed in [`.env.example`](.env.example) and explained in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
-
-> **Secrets:** this Rails 5.2 app reads `secret_key_base` from `config/secrets.yml`. For production, set it from the environment instead of committing a value. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md#secrets).
+Every environment variable the app reads is documented in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
 ### Running locally
 
 ```bash
-bin/rails server
+bin/dev
 ```
 
-Open <http://localhost:3000>.
+`bin/dev` runs Puma, the Tailwind watcher and the Dart Sass watcher (for RailsAdmin) from `Procfile.dev`. Open <http://localhost:3000>.
+
+### Making someone an admin
+
+```bash
+bin/rails runner 'User.find_by!(email: "you@example.com").update!(admin: true)'
+```
+
+Admins see an **Admin** link in the navbar, which opens `/myc-adminit`.
 
 ### Running the tests
 
 ```bash
-RAILS_ENV=test bin/rails db:create db:schema:load
+bin/rails db:test:prepare
 bundle exec rspec
 ```
 
-### Running the linter
+### Linting and security checks
 
 ```bash
-bundle exec rubocop
+bin/rubocop
+bin/brakeman
+bin/bundler-audit
+bin/importmap audit
 ```
 
-### Seeds and background jobs
+`bin/ci` runs setup, RuboCop, RSpec and all three security scans in one go.
 
-`db/seeds.rb` has no seed data, and the app has no background jobs.
+### Background jobs and seeds
+
+The app has no background jobs yet. Solid Queue is configured and runs inside Puma in production (`SOLID_QUEUE_IN_PUMA`). `db/seeds.rb` has no seed data.
 
 ## Usage
 
 1. Sign up at `/users/sign_up`.
-2. Open **CV** in the navbar (`/my_cv`). With no resume yet, you're sent to the new resume form.
-3. Fill in your personal details, then use **Add Education**, **Add Experience** and **Add Projects** to add as many entries as you need.
-4. Submit the form to see your resume.
-5. Click **Download Resume in PDF format** to open the PDF (`/resumes/:id.pdf`).
+2. Open **My CV** in the navbar (`/my_cv`). With no resume yet, you're sent to the new resume form.
+3. Fill in your details, and use **Add education**, **Add experience** and **Add project** to add as many entries as you need.
+4. Save to see your resume.
+5. Click **Download PDF** to open it as a PDF (`/resumes/:id.pdf`).
 
 ## Project structure
 
 ```
 app/
-├── controllers/   # ResumesController (resume CRUD + PDF), StaticPagesController, UsersController
+├── controllers/   # ResumesController (resume CRUD + PDF), StaticPagesController
+├── javascript/
+│   └── controllers/   # Stimulus: nested-form rows, end-date toggle
 ├── models/        # User, Resume, Education, Experience, Project
-├── views/
-│   ├── resumes/   # Resume form, nested field partials, HTML view and PDF template (resume.html.erb)
-│   ├── layouts/   # Application layout, navbar, footer and the PDF layout (pdf.html.erb)
-│   └── devise/    # Customized Devise views
+├── services/      # ResumePdf (HTML → PDF via Grover)
+└── views/
+    ├── resumes/   # Form, nested field partials, page and the shared _resume partial
+    ├── layouts/   # App layout, navbar, flash, footer and the PDF layout
+    └── devise/    # Tailwind Devise pages
 config/
-├── deploy.rb      # Capistrano deploy settings
-├── deploy/        # Capistrano stages
-└── initializers/  # Devise, RailsAdmin, wicked_pdf, Simple Form
+├── deploy.yml     # Kamal deploy config (values from ENV)
+└── initializers/  # Devise, RailsAdmin, Grover, Dart Sass
 db/
 ├── migrate/       # Schema history
 └── schema.rb      # Current schema
-spec/              # RSpec specs
-make-your-resume.sh  # Local setup helper script
+spec/              # RSpec: models, requests, services, factories
 ```
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md): components, data model and request flow
-- [Configuration](docs/CONFIGURATION.md): environment variables, database and secrets
-- [Deployment](docs/DEPLOYMENT.md): Capistrano, Docker and the legacy CI files
+- [Configuration](docs/CONFIGURATION.md): environment variables, database and credentials
+- [Deployment](docs/DEPLOYMENT.md): Kamal, Docker and the legacy CI files
 
 ## Roadmap
 
