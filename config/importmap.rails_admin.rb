@@ -8,4 +8,5 @@ pin "@rails/ujs", to: "https://ga.jspm.io/npm:@rails/ujs@6.1.710/lib/assets/comp
 pin "bootstrap", to: "https://ga.jspm.io/npm:bootstrap@5.3.9/dist/js/bootstrap.esm.js"
 pin "flatpickr", to: "https://ga.jspm.io/npm:flatpickr@4.6.13/dist/esm/index.js"
 pin "jquery", to: "https://ga.jspm.io/npm:jquery@3.8.0/dist/jquery.js"
-pin "jquery-ui/", to: "https://ga.jspm.io/npm:jquery-ui@1.13.3/"
+# A directory prefix, so it must not be modulepreloaded (that would request the bare folder URL).
+pin "jquery-ui/", to: "https://ga.jspm.io/npm:jquery-ui@1.13.3/", preload: false
