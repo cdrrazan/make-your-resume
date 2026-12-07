@@ -1,15 +1,17 @@
-# RuboCop configuration. The bundled version is 0.72.0 (see Gemfile.lock).
-# Rails-specific cops live in the separate rubocop-rails gem, which isn't
-# installed, so only the core cops run.
+# Omakase Ruby styling for Rails
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+# Overwrite or add rules to create your own house style
+#
+# # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
+# Layout/SpaceInsideArrayLiteralBrackets:
+#   Enabled: false
+
+inherit_mode:
+  merge:
+    - Exclude
 
 AllCops:
-  TargetRubyVersion: 2.6
-  DisplayCopNames: true
   Exclude:
-    - "bin/**/*"
-    - "db/schema.rb"
-    - "log/**/*"
-    - "node_modules/**/*"
-    - "public/**/*"
-    - "tmp/**/*"
-    - "vendor/**/*"
+    # Migrations from 2018 are already merged and run; they're left exactly as written.
+    - "db/migrate/2018*.rb"
