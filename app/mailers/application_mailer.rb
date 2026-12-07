@@ -3,6 +3,7 @@
 # Base class for mailers. No app-specific mailers exist yet; Devise sends
 # its own emails.
 class ApplicationMailer < ActionMailer::Base
-  default from: "from@example.com"
+  # Same sender as Devise; set MAILER_SENDER in production.
+  default from: ENV.fetch("MAILER_SENDER", "no-reply@localhost")
   layout "mailer"
 end
