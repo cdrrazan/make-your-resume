@@ -3,6 +3,7 @@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-3xl font-bold">My resume</h1>
   <div class="flex flex-wrap gap-3">
+    <%= link_to "Download PDF", resume_path(@resume, format: :pdf), class: "btn-primary", data: { turbo: false } %>
     <%= link_to "Edit", edit_resume_path(@resume), class: "btn-secondary" %>
     <%= button_to "Delete", resume_path(@resume), method: :delete, class: "btn-danger",
           form: { data: { turbo_confirm: "Delete your resume? This can't be undone." } } %>

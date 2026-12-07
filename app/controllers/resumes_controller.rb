@@ -1,4 +1,4 @@
-# Manages the signed-in user's resume.
+# Manages the signed-in user's resume and renders it as HTML or PDF.
 #
 # A user has at most one resume, so every action works on
 # +current_user.resume+ and ignores the +:id+ in the URL. That also means
@@ -15,9 +15,19 @@ class ResumesController < ApplicationController
     redirect_to my_cv_path
   end
 
-  # GET /resumes/:id and GET /my_cv
+  # GET /resumes/:id, GET /my_cv and GET /resumes/:id.pdf
   # @return [void]
-  def show; end
+  def show
+    respond_to do |format|
+      format.html
+      format.pdf do
+        send_data ResumePdf.new(@resume).render,
+                  filename: "resume_#{@resume.fname.parameterize}.pdf",
+                  type: "application/pdf",
+                  disposition: "inline"
+      end
+    end
+  end
 
   # GET /resumes/new
   # @return [void]

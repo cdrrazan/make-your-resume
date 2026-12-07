@@ -1,12 +1,14 @@
+<%# Standalone page used by ResumePdf. The stylesheet is inlined so headless
+    Chrome doesn't need to load anything from the app. %>
 <!DOCTYPE html>
-<html>
-<head>
-  <title>CV</title>
-  <%= wicked_pdf_stylesheet_link_tag "application" -%>
-</head>
-<body>
-<div class='container'>
-  <%= yield %>
-</div>
-</body>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Resume</title>
+    <style><%= raw @stylesheet %></style>
+  </head>
+  <body class="bg-white text-gray-900">
+    <%= yield %>
+    <p class="mt-10 text-center text-xs text-gray-400">Generated with make-your-resume</p>
+  </body>
 </html>
