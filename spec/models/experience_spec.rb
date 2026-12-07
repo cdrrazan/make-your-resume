@@ -1,46 +1,22 @@
-# == Schema Information
-#
-# Table name: experiences
-#
-#  id         :integer          not null, primary key
-#  company    :string
-#  position   :string
-#  jobdetail  :text
-#  startdate  :text
-#  enddate    :text
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  resume_id     :integer
-#
+require "rails_helper"
 
-require 'rails_helper'
+RSpec.describe Experience do
+  %i[company position jobdetail startdate].each do |attribute|
+    it "requires #{attribute}" do
+      experience = build(:experience, attribute => nil)
 
-RSpec.describe Experience, type: :model do
-# pending "add some examples to (or delete) #{__FILE__}"
-
-  it "is valid with valid attributes" do
-    experience1=Experience.new(:company => "XYZ", :position => "Intern", :jobdetail => "learn in rails", :startdate => "01/01/2013")
-    expect(experience1).to be_valid
+      expect(experience).not_to be_valid
+      expect(experience.errors[attribute]).to be_present
+    end
   end
 
-  it "is not valid without valid company" do
-    company=Experience.new(company: nil)
-    expect(company).to_not be_valid
+  it "doesn't require an end date, so a current job can stay open" do
+    expect(build(:experience, enddate: nil)).to be_valid
   end
 
-  it "is not valid without position" do
-    position=Experience.new(position: nil)
-    expect(position).to_not be_valid
-  end
+  it "deletes its projects when deleted" do
+    project = create(:project)
 
-  it "is not valid without jobdetail" do
-    jobdetail=Experience.new(jobdetail: nil)
-    expect(jobdetail).to_not be_valid
+    expect { project.experience.destroy }.to change(Project, :count).by(-1)
   end
-
-  it "is not valid without job start date" do
-    startdate=Experience.new(startdate: nil)
-    expect(startdate).to_not be_valid
-  end
-
 end
