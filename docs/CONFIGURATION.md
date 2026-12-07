@@ -2,7 +2,7 @@
 
 ## Environment variables
 
-None are needed for local development. The app doesn't load `.env` files itself, so set these in your shell, process manager or deploy environment (Kamal passes them from `config/deploy.yml`).
+None are needed for local development. The app doesn't load `.env` files itself, so set these in your shell, process manager or deploy environment (Kamal passes them from `config/deploy.yml`). [`.env.example`](../.env.example) lists every variable below, with no values.
 
 ### Runtime (read by the app)
 
@@ -25,6 +25,7 @@ None are needed for local development. The app doesn't load `.env` files itself,
 | `PUPPETEER_EXECUTABLE_PATH` | `config/initializers/grover.rb`, Puppeteer | No | Puppeteer's downloaded Chrome | Path to the Chrome/Chromium binary used for PDFs. The Docker image sets `/usr/bin/chromium` |
 | `GROVER_NO_SANDBOX` | `config/initializers/grover.rb` | No | unset | `true` launches Chrome with `--no-sandbox`. Set in the Docker image, where Chrome runs as a non-root user without sandbox support |
 | `PUPPETEER_SKIP_DOWNLOAD` | Puppeteer (npm install) | No | unset | `true` stops `npm install` from downloading Chrome. Set in the Docker image |
+| `HEADLESS` | `spec/support/capybara.rb` | No | `true` | `false` shows the browser while JavaScript system specs run |
 
 ### Deploy-time (read by Kamal from your shell)
 
