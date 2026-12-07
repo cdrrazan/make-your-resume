@@ -7,18 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- Contributing guide, code of conduct, security policy and this changelog.
-- Issue forms, pull request template and CODEOWNERS.
-- Architecture, configuration and deployment docs in `docs/`.
-- RuboCop configuration, a GitHub Actions CI workflow and Dependabot config.
-- `.env.example` listing the environment variables the app reads.
-
 ### Changed
 
-- Rewrote the README.
-- Documented the models, controllers and helpers with YARD comments.
+- **BREAKING:** Upgraded to Ruby 3.4.13 and Rails 8.1 on a fresh Rails 8 skeleton: Propshaft, importmap, Turbo, Stimulus, Tailwind CSS 4, Solid Cache/Queue/Cable and Thruster.
+- Rebuilt every page with Tailwind, including the Devise pages.
+- Replaced Cocoon and jQuery with Stimulus controllers for nested form rows and the "currently work here" toggle.
+- PDFs are rendered by headless Chrome through Grover instead of wkhtmltopdf, which is no longer maintained.
+- Country is picked from a dropdown and stored as an ISO code; older free-text values still display.
+- Upgraded RailsAdmin to 3.3 and Devise to 5.0.
+- Deployment moved from Capistrano to Kamal 2 with a production Dockerfile.
+- RuboCop now uses rubocop-rails-omakase; CI runs Brakeman, bundler-audit, importmap audit, RSpec and a Docker build.
+- Rewrote the README and the docs in `docs/` for the new stack.
+
+### Added
+
+- `admin` flag on users; only admins can open the RailsAdmin dashboard.
+- Delete-account section in account settings.
+- `/up` health check.
+- RSpec suite covering models, requests (including ownership checks) and PDF rendering.
+- Contributing guide, code of conduct, security policy and this changelog.
+- Issue forms, pull request template, CODEOWNERS and Dependabot for bundler, npm and GitHub Actions.
+
+### Fixed
+
+- Any signed-in user could edit or delete another user's resume by changing the id in the URL.
+- Any signed-in user could open the admin dashboard.
+- The resume page and PDF crashed when the middle name was blank.
+- Deleting a user with a resume failed on the foreign key.
+- Invalid resume submissions threw away what was typed instead of showing errors.
+- Empty project rows were saved as blank projects.
+
+### Removed
+
+- `config/secrets.yml` and the Devise `secret_key`, which were committed with real values. Secrets now live in encrypted credentials.
+- The broken `/users/:id` page, the unused PaperTrail `versions` table and a long list of unused gems.
+- Capistrano, nginx, docker-compose and `make-your-resume.sh` setup files.
+- Committed precompiled assets in `public/assets`.
+- The Universal Analytics snippet (Google shut UA down in 2023) and the footer's placeholder links.
 
 ## [1.2] - 2018-09-15
 
