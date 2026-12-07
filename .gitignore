@@ -39,9 +39,10 @@
 # Ignore the master key for decrypting credentials
 /config/master.key
 
-# Ignore built assets (Tailwind output)
+# Ignore built assets (Tailwind and Dart Sass output, precompiled assets)
 /app/assets/builds/*
 !/app/assets/builds/.keep
+/public/assets
 
 # Ignore local tmp storage
 /tmp/storage/*
