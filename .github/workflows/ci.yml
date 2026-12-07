@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main, develop]
+  pull_request:
+    branches: [master, main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: RuboCop
+    # Ruby 2.6 binaries are available on Ubuntu 22.04 but not on newer images.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      # The codebase still has existing offenses that haven't been
+      # autocorrected yet, so lint reports them without failing the build.
+      # Remove continue-on-error once `bundle exec rubocop` is clean.
+      - name: Run RuboCop
+        run: bundle exec rubocop
+        continue-on-error: true
+
+  test:
+    name: RSpec
+    runs-on: ubuntu-22.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      RAILS_ENV: test
+      # Overrides config/database.yml, which has no host or credentials.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/resumes_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libpq-dev
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Prepare database
+        run: bin/rails db:create db:schema:load
+
+      - name: Run specs
+        run: bundle exec rspec

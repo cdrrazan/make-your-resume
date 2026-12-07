@@ -2,6 +2,7 @@
 
 **A Ruby on Rails resume builder: fill in your details once, then download your resume as a PDF.**
 
+[![CI](https://github.com/cdrrazan/make-your-resume/actions/workflows/ci.yml/badge.svg)](https://github.com/cdrrazan/make-your-resume/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![Ruby](https://img.shields.io/badge/Ruby-2.6.5-CC342D?logo=ruby&logoColor=white)](.ruby-version)
 [![Rails](https://img.shields.io/badge/Rails-5.2.4-D30001?logo=rubyonrails&logoColor=white)](Gemfile.lock)
