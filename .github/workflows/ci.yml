@@ -119,7 +119,7 @@ jobs:
       # Builds the production image without pushing it, so Dockerfile changes
       # are checked on every PR.
       - name: Build image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: false
