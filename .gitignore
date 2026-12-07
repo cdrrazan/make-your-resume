@@ -38,3 +38,11 @@
 
 # Ignore the master key for decrypting credentials
 /config/master.key
+
+# Ignore built assets (Tailwind output)
+/app/assets/builds/*
+!/app/assets/builds/.keep
+
+# Ignore local tmp storage
+/tmp/storage/*
+!/tmp/storage/.keep
