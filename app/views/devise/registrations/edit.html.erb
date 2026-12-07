@@ -1,28 +1,45 @@
-<h2><center>Edit <%= resource_name.to_s.humanize %></center></h2>
+<% content_for :title, "Account settings · make-your-resume" %>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= f.error_notification %>
+<div class="mx-auto max-w-md space-y-6">
+  <div class="card">
+    <h1 class="mb-6 text-2xl font-bold">Account settings</h1>
 
-  <div class="form-inputs">
-    <%= f.input :email, required: true, autofocus: true %>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "space-y-4" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
 
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
+      <div>
+        <%= f.label :email, class: "label" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "input" %>
+      </div>
+
+      <div>
+        <%= f.label :password, class: "label" %>
+        <%= f.password_field :password, autocomplete: "new-password", class: "input" %>
+        <p class="mt-1 text-xs text-gray-500">
+          Leave blank if you don't want to change it.
+          <% if @minimum_password_length %><%= @minimum_password_length %> characters minimum.<% end %>
+        </p>
+      </div>
+
+      <div>
+        <%= f.label :password_confirmation, class: "label" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "input" %>
+      </div>
+
+      <div>
+        <%= f.label :current_password, class: "label" %>
+        <%= f.password_field :current_password, autocomplete: "current-password", class: "input" %>
+        <p class="mt-1 text-xs text-gray-500">Needed to confirm your changes.</p>
+      </div>
+
+      <%= f.submit "Update", class: "btn-primary w-full" %>
     <% end %>
-
-    <%= f.input :password, autocomplete: "off", hint: "leave it blank if you don't want to change it", required: false %>
-    <%= f.input :password_confirmation, required: false %>
-    <%= f.input :current_password, hint: "we need your current password to confirm your changes", required: true %>
   </div>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Update" %>
+  <div class="card">
+    <h2 class="text-lg font-semibold">Delete account</h2>
+    <p class="mt-1 text-sm text-gray-600">This deletes your account and your resume.</p>
+    <%= button_to "Delete my account", registration_path(resource_name), method: :delete, class: "btn-danger mt-4",
+          form: { data: { turbo_confirm: "Delete your account and resume? This can't be undone." } } %>
   </div>
-<% end %>
-
-<h3>Delete your account?</h3>
-<br>
-<p><%= link_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?" }, method: :delete, class: 'btn btn-danger' %>
-
-<%= link_to "Back", :back, class: 'btn btn-primary' %>
-</p>
+</div>
