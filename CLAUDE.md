@@ -7,23 +7,26 @@ Project instructions for Claude Code. Follow everything here unless I say otherw
 - **Name:** `make-your-resume`
 - **What it is:** a self-hostable Rails resume builder: users enter their details, education, experience and projects, and download the resume as a PDF.
 - **Repo:** `cdrrazan/make-your-resume` · **Visibility:** public (AGPL-3.0)
-- **Stack:** Ruby 2.6.5 · Rails 5.2.4.2 · PostgreSQL · Devise · Simple Form + Cocoon · wicked_pdf (wkhtmltopdf) · RailsAdmin · Bootstrap 3 + jQuery + Turbolinks · RSpec · RuboCop 0.72
+- **Stack:** Ruby 3.4.13 · Rails 8.1 · PostgreSQL · Hotwire (Turbo + Stimulus, importmap) · Tailwind CSS 4 · Propshaft · Devise 5 · Grover/Puppeteer (PDF) · RailsAdmin 3.3 · Solid Queue/Cache/Cable · RSpec · RuboCop (rails-omakase) · Kamal 2
 - **Live / demo:** none
 - **Author:** Rajan Bhattarai (@cdrrazan) · github@rajan.dev
 
 ## Commands
 
-These need Ruby 2.6.5, Bundler 1.17.3 and a local PostgreSQL.
+These need Ruby 3.4.13, Node 22 and a local PostgreSQL.
 
 ```bash
-bundle install                                         # install gems
-bin/rails db:setup                                     # create and load the dev database
-bin/rails server                                       # run locally on :3000
-RAILS_ENV=test bin/rails db:create db:schema:load      # prepare the test database
-bundle exec rspec                                      # tests
-bundle exec rubocop                                    # lint
-bundle exec rubocop -a                                 # safe autocorrect
-bundle exec cap production deploy                      # Capistrano deploy
+npm install                     # Puppeteer + RailsAdmin's Sass sources
+bin/setup --skip-server         # gems, database
+bin/dev                         # Puma + Tailwind + Dart Sass watchers on :3000
+bin/rails db:test:prepare       # prepare the test database
+bundle exec rspec               # tests
+bin/rubocop                     # lint (bin/rubocop -a to autocorrect)
+bin/brakeman                    # security scan
+bin/bundler-audit               # gem vulnerabilities
+bin/importmap audit             # JS vulnerabilities
+bin/ci                          # everything above, like CI
+bin/kamal deploy                # deploy (see docs/DEPLOYMENT.md)
 ```
 
 ## How to work in this repo
@@ -39,10 +42,11 @@ bundle exec cap production deploy                      # Capistrano deploy
 
 ## Known state
 
-- The test suite is one model spec (`spec/models/experience_spec.rb`), so changes to executable code don't have a real safety net yet. Add specs before refactoring.
-- The codebase has existing RuboCop offenses; CI reports them without failing. Don't run `rubocop -a` across the repo without specs to back it.
-- `config/secrets.yml` still holds literal `secret_key_base` values. Don't add more secrets there.
-- DB column names like `fname`, `pname`, `jobdetail` are part of the schema. Don't rename them without a migration plan and approval.
+- DB column names like `fname`, `pname`, `jobdetail` predate the Rails 8 upgrade and are kept for existing data. Don't rename them without a migration plan and approval.
+- Migrations from 2018 are excluded from RuboCop and must stay untouched.
+- `country` holds ISO codes for new resumes and free text for old ones; use `Resume#country_name` to display it.
+- Puppeteer's transitive npm dependencies carry advisories with no compatible fix yet (see the upgrade PR). Recheck with `npm audit` when bumping Puppeteer.
+- `.travis.yml` and `.gitlab-ci.yml` are legacy and target Ruby 2.6.5; GitHub Actions is the real CI.
 
 ## Code standards
 
@@ -61,11 +65,13 @@ bundle exec cap production deploy                      # Capistrano deploy
 ### Rails conventions
 
 - Thin controllers and lean models. Put business logic in service objects (`app/services`) with a single public `call`.
-- The front end is server-rendered ERB with Turbolinks, jQuery, Bootstrap 3 and Cocoon. Keep to that; no heavy JS frameworks.
+- Hotwire first: Turbo for navigation and forms, Stimulus for behaviour (`app/javascript/controllers`, JSDoc on each). No jQuery, no heavy JS frameworks.
+- Styling is Tailwind; shared classes live as `@utility` blocks in `app/assets/tailwind/application.css`. The app layout links only `tailwind.css`.
 - Queries that get reused go in scopes. Avoid N+1s with `includes`/`preload`.
 - Migrations must be reversible. Don't edit a migration that has already been merged; write a new one.
-- Secrets live in ENV (or `config/secrets.yml` reading from ENV). Never commit them. Every ENV key goes in `.env.example` with a comment.
-- PDF output comes from `resumes/resume.html.erb` in the `pdf` layout. Check the PDF whenever you change resume fields.
+- Secrets live in Rails credentials or ENV. Never commit them. Every ENV key goes in `docs/CONFIGURATION.md` (and `.env.example` once it exists) with a comment.
+- PDF output comes from the shared `resumes/_resume` partial, rendered by `ResumePdf` in the `pdf` layout. Check the PDF whenever you change resume fields.
+- Every resume action works on `current_user.resume`; keep it that way, never `Resume.find(params[:id])`.
 
 ## Required repo files
 
@@ -83,10 +89,10 @@ Keep all of these present and accurate.
 | `.github/ISSUE_TEMPLATE/` | Bug/feature issue forms |
 | `.github/CODEOWNERS` | `* @cdrrazan` |
 | `.github/FUNDING.yml` | Buy Me a Momo link |
-| `.github/workflows/ci.yml` | RuboCop + RSpec on push/PR |
-| `.github/dependabot.yml` | Weekly, grouped minor/patch, bundler + GitHub Actions |
+| `.github/workflows/ci.yml` | Brakeman, bundler-audit, importmap audit, RuboCop, RSpec, Docker build on push/PR |
+| `.github/dependabot.yml` | Weekly, grouped minor/patch, bundler + npm + GitHub Actions |
 | `.editorconfig`, `.gitignore`, `.gitattributes` | Consistent formatting and line endings |
-| `.ruby-version` | Pinned runtime (2.6.5) |
+| `.ruby-version`, `.nvmrc` | Pinned runtimes (Ruby 3.4.13, Node 22) |
 | `.env.example` | Every ENV key with no values, each commented |
 | `docs/` | `ARCHITECTURE.md`, `CONFIGURATION.md`, `DEPLOYMENT.md` |
 | `.travis.yml`, `.gitlab-ci.yml` | Legacy CI, kept for reference |
@@ -94,7 +100,7 @@ Keep all of these present and accurate.
 ## Definition of done
 
 - [ ] Specs written first and passing
-- [ ] No new RuboCop offenses
+- [ ] `bin/ci` green (RuboCop, RSpec, security scans)
 - [ ] Public methods/classes documented (YARD)
 - [ ] README / `docs/` / `.env.example` updated if behaviour, config or commands changed
 - [ ] `CHANGELOG.md` `Unreleased` entry added for user-facing changes
