@@ -24,3 +24,17 @@
 
 # Ignore IDE generated files
 /.idea/
+
+# Ignore macOS metadata
+.DS_Store
+
+# Ignore environment files (keep the example)
+.env*
+!.env.example
+
+# Ignore uploaded and stored files
+/storage/*
+/public/uploads
+
+# Ignore the master key for decrypting credentials
+/config/master.key
