@@ -1,47 +1,37 @@
-<div class="nested-fields">
-  <h4><b>Company Info</b></h4>
-  <div class="left-col2">
-    <b>Name *</b>
-    <%= f.input :company, label: false, :input_html => {:style => 'width: 80px'}, placeholder: "XYZ" %>
+<%# One job in the resume form, with its own nested projects.
+    Locals: f (fields builder for an Experience). %>
+<div class="space-y-4 rounded-md border border-gray-200 p-4" data-nested-form-item data-new-record="<%= f.object.new_record? %>">
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><%= f.label :company, "Company *", class: "label" %><%= f.text_field :company, class: "input", placeholder: "Himalayan Software" %></div>
+    <div><%= f.label :position, "Position *", class: "label" %><%= f.text_field :position, class: "input", placeholder: "Branch Manager" %></div>
+    <div class="sm:col-span-2"><%= f.label :jobdetail, "Job description *", class: "label" %><%= f.text_area :jobdetail, class: "input", rows: 2, placeholder: "What you did in this role" %></div>
   </div>
-  <div class="right-col4">
-    <b>Position *</b>
-    <%= f.input :position, label: false, :input_html => {:style => 'width: 220px'}, placeholder: "Branch Manager" %>
+
+  <div class="grid gap-4 sm:grid-cols-2" data-controller="end-date">
+    <div><%= f.label :startdate, "From *", class: "label" %><%= f.text_field :startdate, class: "input", placeholder: "Feb 2015" %></div>
+    <div data-end-date-target="field"><%= f.label :enddate, "To", class: "label" %><%= f.text_field :enddate, class: "input", placeholder: "Jun 2017", data: { end_date_target: "input" } %></div>
+    <label class="flex items-center gap-2 text-sm text-gray-700 sm:col-span-2">
+      <input type="checkbox" class="rounded border-gray-300" data-end-date-target="checkbox" data-action="end-date#toggle"
+             <%= "checked" if f.object.persisted? && f.object.enddate.blank? %>>
+      I currently work here
+    </label>
   </div>
-  <div class="center-col3">
-    <b>Job Description *</b>
-    <%= f.input :jobdetail, label: false, :input_html => {:style => 'width: 320px'}, placeholder: "Worked as Branch Manager in Banepa" %>
-  </div>
-  <div class="center-col4">
-    <b>From *</b>
-    <%= f.input :startdate, as: :string, label: false, :input_html => {:style => 'width: 120px', 'data-provide': 'datepicker'}, placeholder: "02/12/2015" %>
-  </div>
-  <div class="work-end-date">
-    <div class="right-col3">
-      <b>To </b>
-      <%= f.input :enddate, as: :string, label: false, :input_html => {:style => 'width: 120px', 'data-provide': 'datepicker'}, placeholder: "07/06/2017" %>
+
+  <div class="space-y-3 border-t border-gray-100 pt-4" data-controller="nested-form" data-nested-form-placeholder-value="NEW_PROJECT">
+    <h3 class="text-sm font-semibold">Projects</h3>
+    <div class="space-y-3" data-nested-form-target="container">
+      <%= f.fields_for :projects do |project| %>
+        <%= render "project_fields", f: project %>
+      <% end %>
     </div>
+    <template data-nested-form-target="template">
+      <%= f.fields_for :projects, Project.new, child_index: "NEW_PROJECT" do |project| %>
+        <%= render "project_fields", f: project %>
+      <% end %>
+    </template>
+    <button type="button" class="btn-secondary" data-action="nested-form#add">Add project</button>
   </div>
-  <br><br><br><br><br>
-  <input type="checkbox" class="work-checkbox"/> I am currently working here.
-  <br><br>
-  <%= link_to_remove_association 'Remove Company', f, class: 'btn btn-danger btn-xs' %>
-  <br><br>
-  <%= f.simple_fields_for :projects do |project| %>
-    <%= render 'project_fields', :f => project %>
-  <% end %>
-  <div class="links">
-    <%= link_to_add_association 'Add Projects', f, :projects, class: 'btn btn-primary btn-xs' %>
-  </div>
-  <hr>
-  <script>
-    $('.work-checkbox').change(function () {
-      var workEndDateDiv = $(this).parent().find('.work-end-date');
-      if (this.checked) {
-        workEndDateDiv.fadeOut('slow');
-      } else {
-        workEndDateDiv.fadeIn('slow');
-      }
-    });
-  </script>
+
+  <%= f.hidden_field :_destroy %>
+  <button type="button" class="btn-link-danger" data-action="nested-form#remove">Remove company</button>
 </div>

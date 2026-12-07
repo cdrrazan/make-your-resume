@@ -1,0 +1,64 @@
+<%# The resume itself. Shared by the HTML page and the PDF, so it only uses
+    plain Tailwind classes. Locals: resume (Resume). %>
+<div class="space-y-8">
+  <header class="border-b border-gray-200 pb-6">
+    <h2 class="text-4xl font-bold tracking-tight"><%= resume.full_name %></h2>
+    <div class="mt-3 space-y-1 text-sm text-gray-600">
+      <p><%= [ resume.street, resume.district, resume.country_name ].compact_blank.join(", ") %></p>
+      <p>Mobile: <%= resume.mobile %> · Landline: <%= resume.land %></p>
+      <p>
+        <%= mail_to resume.email, class: "text-indigo-600" %>
+        · <%= link_to resume.website, "https://#{resume.website.delete_prefix("https://").delete_prefix("http://")}", class: "text-indigo-600" %>
+      </p>
+    </div>
+  </header>
+
+  <section>
+    <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Education</h3>
+    <ul class="space-y-3">
+      <% resume.educations.each do |education| %>
+        <li>
+          <p class="font-semibold"><%= education.level %></p>
+          <p class="text-sm text-gray-600"><%= education.institute %> · <%= education.year %> · <%= education.percentage %></p>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section>
+    <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Skills</h3>
+    <p class="whitespace-pre-line"><%= resume.skill %></p>
+  </section>
+
+  <section>
+    <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Experience</h3>
+    <ul class="space-y-6">
+      <% resume.experiences.each do |experience| %>
+        <li>
+          <p class="font-semibold"><%= experience.position %> at <%= experience.company %></p>
+          <p class="text-sm text-gray-500"><%= experience.startdate %> – <%= experience.enddate.presence || "Present" %></p>
+          <p class="mt-1 whitespace-pre-line"><%= experience.jobdetail %></p>
+
+          <% if experience.projects.any? %>
+            <ul class="mt-3 space-y-2 border-l-2 border-gray-200 pl-4">
+              <% experience.projects.each do |project| %>
+                <li>
+                  <p class="font-medium"><%= project.pname %></p>
+                  <p class="text-sm text-gray-600"><%= project.description %></p>
+                  <% if project.startdate.present? %>
+                    <p class="text-xs text-gray-500"><%= project.startdate %> – <%= project.enddate.presence || "Ongoing" %></p>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section>
+    <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Interests</h3>
+    <p class="whitespace-pre-line"><%= resume.interest %></p>
+  </section>
+</div>

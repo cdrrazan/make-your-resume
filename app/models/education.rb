@@ -14,6 +14,10 @@
 #  resume_id     :integer
 #
 
+# One education entry (degree, school, year, grade) on a {Resume}.
+#
+# All fields are free text, so +year+ and +percentage+ keep whatever the
+# user typed into the form.
 class Education < ApplicationRecord
   belongs_to :resume, optional: true
 

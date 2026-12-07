@@ -1,5 +1,12 @@
 {
-  "name": "cvenliv",
+  "name": "make-your-resume",
   "private": true,
-  "dependencies": {}
+  "description": "Node dependencies for server-side PDF rendering (Grover drives Puppeteer).",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "puppeteer": "^24.43.1",
+    "rails_admin": "~3.3.1"
+  }
 }

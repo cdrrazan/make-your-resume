@@ -1,0 +1,59 @@
+# Kamal deploy configuration. Every deploy-specific value comes from the
+# environment of the machine running `kamal`, so nothing server-specific is
+# committed. See docs/DEPLOYMENT.md for the full list.
+
+# Name of your application. Used to uniquely configure containers.
+service: make-your-resume
+
+# Name of the container image (e.g. your-registry-user/make-your-resume).
+image: <%= ENV.fetch("KAMAL_IMAGE") %>
+
+# Deploy to these servers.
+servers:
+  web:
+    - <%= ENV.fetch("KAMAL_WEB_HOST") %>
+  # Solid Queue runs inside Puma (SOLID_QUEUE_IN_PUMA below). Move it to its
+  # own server role once there's real background work.
+
+# Kamal Proxy terminates SSL with Let's Encrypt for this host.
+proxy:
+  ssl: true
+  host: <%= ENV.fetch("APP_HOST") %>
+
+# Credentials for your image host.
+registry:
+  server: <%= ENV.fetch("KAMAL_REGISTRY_SERVER", "docker.io") %>
+  username: <%= ENV.fetch("KAMAL_REGISTRY_USERNAME") %>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Inject ENV variables into containers (secrets come from .kamal/secrets).
+env:
+  secret:
+    - RAILS_MASTER_KEY
+    - RESUMES_DATABASE_PASSWORD
+  clear:
+    # Run the Solid Queue Supervisor inside of Puma for single-server deployments.
+    SOLID_QUEUE_IN_PUMA: true
+    APP_HOST: <%= ENV.fetch("APP_HOST") %>
+    DB_HOST: <%= ENV.fetch("DB_HOST") %>
+    MAILER_SENDER: <%= ENV.fetch("MAILER_SENDER", "no-reply@#{ENV.fetch("APP_HOST")}") %>
+
+# Aliases are triggered with "bin/kamal <alias>".
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
+
+# Use a persistent storage volume for logs and tmp files.
+volumes:
+  - "make_your_resume_storage:/rails/storage"
+
+# Bridge fingerprinted assets, like JS and CSS, between versions to avoid
+# hitting 404 on in-flight requests.
+asset_path: /rails/public/assets
+
+# Configure the image builder.
+builder:
+  arch: amd64

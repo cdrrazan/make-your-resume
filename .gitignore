@@ -24,3 +24,26 @@
 
 # Ignore IDE generated files
 /.idea/
+
+# Ignore macOS metadata
+.DS_Store
+
+# Ignore environment files (keep the example)
+.env*
+!.env.example
+
+# Ignore uploaded and stored files
+/storage/*
+/public/uploads
+
+# Ignore the master key for decrypting credentials
+/config/master.key
+
+# Ignore built assets (Tailwind and Dart Sass output, precompiled assets)
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/public/assets
+
+# Ignore local tmp storage
+/tmp/storage/*
+!/tmp/storage/.keep

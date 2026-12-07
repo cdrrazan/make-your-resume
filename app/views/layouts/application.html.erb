@@ -1,34 +1,34 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>Resumes</title>
-  <%= csrf_meta_tags %>
-  <%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
-  <%= javascript_include_tag 'application', 'data-turbolinks-track': 'reload' %>
-  <link href="https://fonts.googleapis.com/css?family=Montserrat|Open+Sans" rel="stylesheet">
-  <link href="//netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css" rel="stylesheet">
+<html lang="en" class="h-full bg-gray-50">
+  <head>
+    <title><%= content_for(:title) || "make-your-resume" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="make-your-resume">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Build your resume once and download it as a PDF.">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
 
-  <script type="text/javascript">
-    (function (i, s, o, g, r, a, m) {
-      i['GoogleAnalyticsObject'] = r;
-      i[r] = i[r] || function () {
-        (i[r].q = i[r].q || []).push(arguments)
-      }, i[r].l = 1 * new Date();
-      a = s.createElement(o),
-        m = s.getElementsByTagName(o)[0];
-      a.async = 1;
-      a.src = g;
-      m.parentNode.insertBefore(a, m)
-    })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-    ga('create', 'UA-103662447-3', 'auto');
-  </script>
-</head>
-<body>
-<%= render "layouts/navbar" %>
-<%= render "layouts/flash" %>
-<div class="wrap">
-  <%= yield %>
-</div>
-<%= render 'layouts/footer' %>
-</body>
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Only Tailwind: :app would also pull in RailsAdmin's Bootstrap build. %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="flex min-h-full flex-col text-gray-900">
+    <%= render "layouts/navbar" %>
+
+    <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
+      <%= render "layouts/flash" %>
+      <%= yield %>
+    </main>
+
+    <%= render "layouts/footer" %>
+  </body>
 </html>

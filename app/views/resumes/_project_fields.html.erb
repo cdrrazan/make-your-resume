@@ -1,36 +1,18 @@
-<div class="nested-fields">
-  <h4><b>Project</b></h4>
-  <div class="left-col3">
-    <b>Project Title </b>
-    <%= f.input :pname, label: false, :input_html => {:style => 'width: 320px'}, placeholder: "CV Management" %>
+<%# One project inside a job in the resume form. Locals: f (fields builder for a Project). %>
+<div class="rounded-md bg-gray-50 p-4" data-nested-form-item data-new-record="<%= f.object.new_record? %>">
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><%= f.label :pname, "Project title", class: "label" %><%= f.text_field :pname, class: "input", placeholder: "CV management" %></div>
+    <div><%= f.label :description, "Description", class: "label" %><%= f.text_field :description, class: "input", placeholder: "What the project was about" %></div>
   </div>
-  <div class="center-col3">
-    <b>Description</b>
-    <%= f.input :description, label: false, :input_html => {:style => 'width: 320px'}, placeholder: "A project on managing CV for users" %>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2" data-controller="end-date">
+    <div><%= f.label :startdate, "Start", class: "label" %><%= f.text_field :startdate, class: "input", placeholder: "Jan 2015" %></div>
+    <div data-end-date-target="field"><%= f.label :enddate, "End", class: "label" %><%= f.text_field :enddate, class: "input", placeholder: "Jan 2016", data: { end_date_target: "input" } %></div>
+    <label class="flex items-center gap-2 text-sm text-gray-700 sm:col-span-2">
+      <input type="checkbox" class="rounded border-gray-300" data-end-date-target="checkbox" data-action="end-date#toggle"
+             <%= "checked" if f.object.persisted? && f.object.enddate.blank? %>>
+      This project is ongoing
+    </label>
   </div>
-  <div class="center-col4">
-    <b>Start Date </b>
-    <%= f.input :startdate, label: false, :input_html => {:style => 'width: 120px', 'data-provide': 'datepicker'}, placeholder: "01/01/2015" %>
-  </div>
-  <div class="project-end-date">
-    <div class="right-col3">
-      <b>End Date </b>
-      <%= f.input :enddate, label: false, :input_html => {:style => 'width: 120px', 'data-provide': 'datepicker'}, placeholder: "01/01/2016" %>
-    </div>
-  </div>
-  <br><br><br><br><br>
-  <input type="checkbox" class="project-checkbox"/> This is ongoing project.
-  <br><br>
-  <%= link_to_remove_association 'Remove Project', f, class: 'btn btn-danger btn-xs' %>
-  <br><br>
-  <script>
-    $('.project-checkbox').change(function () {
-      var projectEndDateDiv = $(this).parent().find('.project-end-date');
-      if (this.checked) {
-        projectEndDateDiv.fadeOut('slow');
-      } else {
-        projectEndDateDiv.fadeIn('slow');
-      }
-    });
-  </script>
+  <%= f.hidden_field :_destroy %>
+  <button type="button" class="btn-link-danger mt-3" data-action="nested-form#remove">Remove project</button>
 </div>

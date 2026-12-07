@@ -1,0 +1,10 @@
+# Normalize line endings to LF for all text files
+* text=auto eol=lf
+
+# Generated files
+db/schema.rb linguist-generated
+Gemfile.lock linguist-generated
+yarn.lock linguist-generated
+
+# Vendored code
+vendor/** linguist-vendored
