@@ -15,6 +15,15 @@ RSpec.describe ResumePdf do
     it "inlines the Tailwind stylesheet, so Chrome needs no network access" do
       expect(described_class.new(resume).html).to include("<style>")
     end
+
+    it "inlines a stylesheet with non-ASCII characters" do
+      # Propshaft reads assets as binary; Tailwind's output can contain UTF-8.
+      asset = instance_double(Propshaft::Asset, content: "li::marker{content:\"→\"}".b)
+      allow(Rails.application.assets.load_path).to receive(:find).and_call_original
+      allow(Rails.application.assets.load_path).to receive(:find).with("tailwind.css").and_return(asset)
+
+      expect(described_class.new(resume).html).to include("→")
+    end
   end
 
   describe "#render" do

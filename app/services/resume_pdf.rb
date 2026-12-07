@@ -43,8 +43,12 @@ class ResumePdf
   private
 
   # The compiled Tailwind CSS from the asset pipeline.
+  #
+  # Propshaft reads assets as binary, so the CSS is retagged as UTF-8 before
+  # it's mixed into the UTF-8 template; non-ASCII bytes would raise otherwise.
+  #
   # @return [String]
   def stylesheet
-    Rails.application.assets.load_path.find("tailwind.css")&.content.to_s
+    Rails.application.assets.load_path.find("tailwind.css")&.content.to_s.dup.force_encoding(Encoding::UTF_8)
   end
 end
