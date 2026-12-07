@@ -1,0 +1,111 @@
+# CLAUDE.md
+
+Project instructions for Claude Code. Follow everything here unless I say otherwise in the session. When a command or convention changes, update this file in the same commit.
+
+## Project
+
+- **Name:** `make-your-resume`
+- **What it is:** a self-hostable Rails resume builder: users enter their details, education, experience and projects, and download the resume as a PDF.
+- **Repo:** `cdrrazan/make-your-resume` · **Visibility:** public (AGPL-3.0)
+- **Stack:** Ruby 2.6.5 · Rails 5.2.4.2 · PostgreSQL · Devise · Simple Form + Cocoon · wicked_pdf (wkhtmltopdf) · RailsAdmin · Bootstrap 3 + jQuery + Turbolinks · RSpec · RuboCop 0.72
+- **Live / demo:** none
+- **Author:** Rajan Bhattarai (@cdrrazan) · github@rajan.dev
+
+## Commands
+
+These need Ruby 2.6.5, Bundler 1.17.3 and a local PostgreSQL.
+
+```bash
+bundle install                                         # install gems
+bin/rails db:setup                                     # create and load the dev database
+bin/rails server                                       # run locally on :3000
+RAILS_ENV=test bin/rails db:create db:schema:load      # prepare the test database
+bundle exec rspec                                      # tests
+bundle exec rubocop                                    # lint
+bundle exec rubocop -a                                 # safe autocorrect
+bundle exec cap production deploy                      # Capistrano deploy
+```
+
+## How to work in this repo
+
+1. **TDD for all Ruby/Rails work.** Write the failing spec first (RSpec, in `spec/`), then the implementation, then refactor. No feature or bug fix lands without a spec.
+2. **Before finishing any task:** specs pass, RuboCop shows no new offenses, and docs are updated (README, `docs/`, CHANGELOG `Unreleased`, `.env.example`) if behaviour, config or commands changed.
+3. **Small, atomic commits.** One concern per commit, using Conventional Commits:
+   `feat:` `fix:` `refactor:` `test:` `docs:` `style:` `chore:` `build:` `ci:` `perf:`
+   Example: `feat(resume): add a summary section`
+4. **Branches:** `master` is the default branch and always deployable. Work on `feat/<slug>`, `fix/<slug>` or `chore/<slug>`, and merge via PR. Never force-push `master`.
+5. **Ask before:** adding a dependency, changing the DB schema in a destructive way, changing public routes or env var names, upgrading Ruby/Rails, or any architectural change.
+6. **Don't guess.** If context is missing, ask. Never invent URLs, credentials, version history or features in docs.
+
+## Known state
+
+- The test suite is one model spec (`spec/models/experience_spec.rb`), so changes to executable code don't have a real safety net yet. Add specs before refactoring.
+- The codebase has existing RuboCop offenses; CI reports them without failing. Don't run `rubocop -a` across the repo without specs to back it.
+- `config/secrets.yml` still holds literal `secret_key_base` values. Don't add more secrets there.
+- DB column names like `fname`, `pname`, `jobdetail` are part of the schema. Don't rename them without a migration plan and approval.
+
+## Code standards
+
+### Naming
+
+- **Ruby:** `snake_case` methods/variables/files · `CamelCase` classes/modules · `SCREAMING_SNAKE_CASE` constants · predicates end in `?` · dangerous methods end in `!` · file paths match constants.
+- **Rails:** RESTful actions only (add a new controller rather than a custom action) · plural controllers/tables, singular models · suffixes `*Service`, `*Job`, `*Mailer`, `*Query`, `*Form`.
+- **Names should say what something is or does.** No abbreviations except well-known ones (`id`, `url`, `html`).
+
+### Comments and docs in code
+
+- **YARD** on every class, module and public method: a summary line, plus `@param`, `@return`, `@raise`, and `@example` for non-obvious public APIs.
+- **Inline comments explain *why*, not *what*:** business rules, workarounds, edge cases, non-obvious decisions. No noise comments. No commented-out code; git history keeps it.
+- When you change code, update its comments in the same commit.
+
+### Rails conventions
+
+- Thin controllers and lean models. Put business logic in service objects (`app/services`) with a single public `call`.
+- The front end is server-rendered ERB with Turbolinks, jQuery, Bootstrap 3 and Cocoon. Keep to that; no heavy JS frameworks.
+- Queries that get reused go in scopes. Avoid N+1s with `includes`/`preload`.
+- Migrations must be reversible. Don't edit a migration that has already been merged; write a new one.
+- Secrets live in ENV (or `config/secrets.yml` reading from ENV). Never commit them. Every ENV key goes in `.env.example` with a comment.
+- PDF output comes from `resumes/resume.html.erb` in the `pdf` layout. Check the PDF whenever you change resume fields.
+
+## Required repo files
+
+Keep all of these present and accurate.
+
+| File | Purpose |
+|---|---|
+| `README.md` | Badges (real ones only), overview, features, tech stack, architecture (Mermaid), getting started, usage, project structure, contributing, license, funding, author |
+| `LICENSE` | AGPL-3.0 |
+| `CONTRIBUTING.md` | Setup, branching, commit style, code style, tests |
+| `CODE_OF_CONDUCT.md` | Contributor Covenant v2.1, contact github@rajan.dev |
+| `SECURITY.md` | Supported versions, private reporting |
+| `CHANGELOG.md` | Keep a Changelog + SemVer. Add entries under `Unreleased` as you go. |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Summary, type, checklist |
+| `.github/ISSUE_TEMPLATE/` | Bug/feature issue forms |
+| `.github/CODEOWNERS` | `* @cdrrazan` |
+| `.github/FUNDING.yml` | Buy Me a Momo link |
+| `.github/workflows/ci.yml` | RuboCop + RSpec on push/PR |
+| `.github/dependabot.yml` | Weekly, grouped minor/patch, bundler + GitHub Actions |
+| `.editorconfig`, `.gitignore`, `.gitattributes` | Consistent formatting and line endings |
+| `.ruby-version` | Pinned runtime (2.6.5) |
+| `.env.example` | Every ENV key with no values, each commented |
+| `docs/` | `ARCHITECTURE.md`, `CONFIGURATION.md`, `DEPLOYMENT.md` |
+| `.travis.yml`, `.gitlab-ci.yml` | Legacy CI, kept for reference |
+
+## Definition of done
+
+- [ ] Specs written first and passing
+- [ ] No new RuboCop offenses
+- [ ] Public methods/classes documented (YARD)
+- [ ] README / `docs/` / `.env.example` updated if behaviour, config or commands changed
+- [ ] `CHANGELOG.md` `Unreleased` entry added for user-facing changes
+- [ ] Atomic Conventional Commits, no secrets committed
+- [ ] CI green
+
+## Never
+
+- Commit secrets, `.env`, `config/master.key`, or production keys
+- Force-push shared branches
+- Mix unrelated changes in one commit
+- Add dependencies without asking
+- Write placeholder images, fake badges, or invented docs content
+- Rename public routes, DB columns or env vars without explicit approval
