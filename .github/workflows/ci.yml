@@ -1,44 +1,74 @@
 name: CI
 
 on:
-  push:
-    branches: [master, main, develop]
   pull_request:
+  push:
     branches: [master, main, develop]
 
 permissions:
   contents: read
 
 jobs:
-  lint:
-    name: RuboCop
-    # Ruby 2.6 binaries are available on Ubuntu 22.04 but not on newer images.
-    runs-on: ubuntu-22.04
+  scan_ruby:
+    name: Security scan (Ruby)
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      # mimemagic reads freedesktop.org.xml from shared-mime-info at install time.
-      - name: Install system packages
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq shared-mime-info
+      - uses: actions/checkout@v6
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: .ruby-version
           bundler-cache: true
 
-      # The codebase still has existing offenses that haven't been
-      # autocorrected yet, so lint reports them without failing the build.
-      # Remove continue-on-error once `bundle exec rubocop` is clean.
-      - name: Run RuboCop
-        run: bundle exec rubocop
-        continue-on-error: true
+      - name: Scan for common Rails security vulnerabilities using static analysis
+        run: bin/brakeman --no-pager --exit-on-warn --exit-on-error
+
+      - name: Scan for known security vulnerabilities in gems used
+        run: bin/bundler-audit
+
+  scan_js:
+    name: Security scan (JavaScript)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Scan for security vulnerabilities in importmap packages
+        run: bin/importmap audit
+
+  lint:
+    name: RuboCop
+    runs-on: ubuntu-latest
+    env:
+      RUBOCOP_CACHE_ROOT: tmp/rubocop
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Prepare RuboCop cache
+        uses: actions/cache@v4
+        env:
+          DEPENDENCIES_HASH: ${{ hashFiles('.ruby-version', '**/.rubocop.yml', 'Gemfile.lock') }}
+        with:
+          path: ${{ env.RUBOCOP_CACHE_ROOT }}
+          key: rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-${{ github.ref_name == github.event.repository.default_branch && github.run_id || 'default' }}
+          restore-keys: |
+            rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-
+
+      - name: Lint code for consistent style
+        run: bin/rubocop -f github
 
   test:
     name: RSpec
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -51,21 +81,47 @@ jobs:
           --health-retries 5
     env:
       RAILS_ENV: test
-      # Overrides config/database.yml, which has no host or credentials.
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/resumes_test
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Install system packages
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libpq-dev shared-mime-info
+      - uses: actions/checkout@v6
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: .ruby-version
           bundler-cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Installs Puppeteer (and its Chrome) for PDF rendering, plus
+      # RailsAdmin's Sass sources.
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Build stylesheets
+        run: bin/rails tailwindcss:build dartsass:build
 
       - name: Prepare database
         run: bin/rails db:create db:schema:load
 
       - name: Run specs
         run: bundle exec rspec
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Builds the production image without pushing it, so Dockerfile changes
+      # are checked on every PR.
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
