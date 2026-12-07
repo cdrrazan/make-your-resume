@@ -1,19 +1,23 @@
-<div class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
-  <div class="container">
-    <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
-        <span class="sr-only">Toggle navigation</span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <a class="navbar-brand" href="/">make-your-resume</a>
+<%# Top navigation. Links change depending on whether someone is signed in. %>
+<nav class="bg-gray-900">
+  <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <%= link_to "make-your-resume", root_path, class: "text-lg font-semibold text-white" %>
+
+    <div class="flex flex-wrap items-center gap-5">
+      <%= link_to "About", about_path, class: "nav-link" %>
+      <%= link_to "Contact", contact_path, class: "nav-link" %>
+
+      <% if user_signed_in? %>
+        <%= link_to "My CV", my_cv_path, class: "nav-link" %>
+        <%= link_to "Settings", edit_user_registration_path, class: "nav-link" %>
+        <% if current_user.admin? %>
+          <%= link_to "Admin", rails_admin_path, class: "nav-link", data: { turbo: false } %>
+        <% end %>
+        <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "nav-link cursor-pointer" %>
+      <% else %>
+        <%= link_to "Log in", new_user_session_path, class: "nav-link" %>
+        <%= link_to "Sign up", new_user_registration_path, class: "btn-primary" %>
+      <% end %>
     </div>
-    <!-- Collect the nav links, forms, and other content for toggling -->
-    <ul class="nav navbar-nav navbar-default navbar-right">
-      <%= render "layouts/admin" %>
-      <%= render 'layouts/nsignup' %>
-      <%= render 'layouts/nsignin' %>
-    </ul>
   </div>
-</div>
+</nav>
