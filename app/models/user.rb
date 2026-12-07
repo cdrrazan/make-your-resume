@@ -19,6 +19,7 @@
 #  updated_at             :datetime         not null
 #
 
+# An account holder, authenticated with Devise. Owns at most one {Resume}.
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable and :omniauthable
@@ -27,5 +28,8 @@ class User < ApplicationRecord
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :trackable, :validatable
+  # NOTE: this bare symbol is a no-op. It isn't passed to +devise+, so the
+  # confirmable module is not enabled (and the users table has no
+  # confirmation columns).
   :confirmable
 end

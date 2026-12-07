@@ -15,6 +15,10 @@
 #  experience_id :integer
 #
 
+# A project done as part of an {Experience}.
+#
+# The +projects+ table also has a +resume_id+ column, but the association
+# only goes through the experience.
 class Project < ApplicationRecord
   belongs_to :experience, optional: true
 end

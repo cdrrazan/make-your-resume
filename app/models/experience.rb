@@ -15,6 +15,10 @@
 #  resume_id     :integer
 #
 
+# A job on a {Resume}, with the projects done in that role.
+#
+# +startdate+ and +enddate+ are stored as text exactly as entered in the
+# datepicker; +enddate+ is optional so a current job can be left open.
 class Experience < ApplicationRecord
   belongs_to :resume, optional: true
 
@@ -22,5 +26,7 @@ class Experience < ApplicationRecord
 
   has_many :projects, dependent: :destroy
 
+  # Lets the resume form create, update and remove projects inside each
+  # experience in a single submission (Cocoon nested fields).
   accepts_nested_attributes_for :projects, allow_destroy: true
 end
