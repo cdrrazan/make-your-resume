@@ -1,17 +1,19 @@
 # Architecture
 
-make-your-resume is a classic server-rendered Rails 5.2 monolith. There's no API layer, no background job system and no external service beyond PostgreSQL and the local `wkhtmltopdf` binary.
+make-your-resume is a server-rendered Rails 8.1 monolith built on Hotwire. There's no API layer and no background work yet. Outside the Ruby process it depends on PostgreSQL and on headless Chrome (driven through Node.js and Puppeteer) for PDFs.
 
 ## Components
 
 | Component | Where | Role |
 |---|---|---|
-| Authentication | Devise (`User` model, `app/views/devise/`) | Sign up, sign in, password reset, remember me, sign-in tracking |
+| Authentication | Devise (`User`, `app/views/devise/`) | Sign up, log in, password reset, remember me, sign-in tracking, account deletion |
 | Resume CRUD | `ResumesController` | Create, show, edit, update and delete the signed-in user's resume |
-| PDF rendering | `ResumesController#show` (`format.pdf`), wicked_pdf | Renders `resumes/resume.html.erb` inside `layouts/pdf.html.erb` and converts it with wkhtmltopdf |
+| PDF rendering | `ResumePdf` (`app/services`), Grover | Renders `resumes/pdf` in `layouts/pdf` with Tailwind inlined, then prints it to A4 in headless Chrome |
+| Nested form rows | Stimulus `nested-form` controller | Adds and removes education, experience and project rows using `<template>` markup |
+| End dates | Stimulus `end-date` controller | Hides and clears the end date for current jobs and ongoing projects |
 | Static pages | `StaticPagesController` | About (also the root page) and Contact |
-| Admin | RailsAdmin, mounted at `/myc-adminit` | Browse and edit every model; requires a signed-in user |
-| Nested forms | Cocoon + Simple Form | Add and remove education, experience and project rows in the browser |
+| Admin | RailsAdmin at `/myc-adminit` | Browse and edit every model. Users with `admin: true` only |
+| Health check | `rails/health#show` at `/up` | Used by Kamal Proxy and uptime monitors |
 
 ## Data model
 
@@ -25,6 +27,7 @@ erDiagram
     USERS {
         string email
         string encrypted_password
+        boolean admin
     }
     RESUMES {
         bigint user_id
@@ -34,10 +37,10 @@ erDiagram
         string email
         string website
         string mobile
+        string land
         string street
         string district
         string country
-        string land
         text skill
         text interest
     }
@@ -68,12 +71,13 @@ erDiagram
 
 Notes:
 
-- `Resume` accepts nested attributes for `educations` and `experiences`, and `Experience` accepts nested attributes for `projects`, so the whole resume is saved from one form submission.
-- Deleting a resume deletes its educations and experiences; deleting an experience deletes its projects (`dependent: :destroy`).
-- A resume must have at least one education and one experience (`validates_presence_of :educations, :experiences`).
+- The whole resume is saved from one form. `Resume` accepts nested attributes for `educations` and `experiences`, and `Experience` accepts them for `projects`. Project rows left completely blank are skipped.
+- Deleting a user deletes their resume; deleting a resume deletes its educations and experiences; deleting an experience deletes its projects.
+- A resume needs at least one education and one experience.
+- `country` holds an ISO 3166 code from the country dropdown. Resumes saved before the dropdown hold free text, which `Resume#country_name` shows unchanged.
+- Dates on educations, experiences and projects are free text, exactly as typed. A blank end date means "Present" for jobs and "Ongoing" for projects.
 - `projects.resume_id` exists in the schema, but `Project` only declares `belongs_to :experience`.
-- A `versions` table exists from the `paper_trail` install, but no model calls `has_paper_trail`, so nothing is versioned today.
-- Dates on experiences, projects and educations are stored as strings or text, exactly as typed into the datepicker fields.
+- Column names like `fname`, `pname` and `jobdetail` predate the upgrade and are kept so existing data keeps working.
 
 ## Request flow
 
@@ -82,33 +86,45 @@ sequenceDiagram
     actor U as User
     participant R as ResumesController
     participant DB as PostgreSQL
-    participant W as wicked_pdf / wkhtmltopdf
+    participant P as ResumePdf
+    participant C as Headless Chrome
 
     U->>R: GET /my_cv
     R->>DB: current_user.resume
     alt no resume yet
         R-->>U: redirect to /resumes/new
     else resume exists
-        R-->>U: render resumes/show.html.erb
+        R-->>U: render resumes/show (Tailwind page)
     end
     U->>R: GET /resumes/:id.pdf
     R->>DB: current_user.resume
-    R->>W: render resumes/resume.html.erb in layouts/pdf.html.erb
-    W-->>U: inline application/pdf
+    R->>P: ResumePdf.new(resume).render
+    P->>C: HTML with inlined CSS (Grover / Puppeteer)
+    C-->>P: PDF bytes
+    R-->>U: inline application/pdf
 ```
 
-`show` always loads `current_user.resume`, whatever `:id` is in the URL.
+## Authorization
+
+- Every `ResumesController` action works on `current_user.resume` and ignores the `:id` in the URL, so one user can never read or change another user's resume.
+- A user has at most one resume: `new` and `create` redirect to the existing one.
+- RailsAdmin is mounted inside an `authenticated :user, ->(user) { user.admin? }` route constraint, so anyone who isn't an admin gets a 404. RailsAdmin also checks `current_user.admin?` itself.
 
 ## Routes
 
 | Path | Action |
 |---|---|
-| `/` | `static_pages#about` |
-| `/about`, `/contact` | Static pages |
-| `/users/*` | Devise |
-| `/resumes` (resourceful) | `ResumesController` |
+| `/` and `/about` | `static_pages#about` |
+| `/contact` | `static_pages#contact` |
+| `/users/*` | Devise (sessions, registrations, passwords) |
+| `/resumes` (resourceful) | `ResumesController`; `index` redirects to `/my_cv` |
 | `/my_cv` | `resumes#show` |
-| `/users/:id` | `users#show` |
-| `/myc-adminit` | RailsAdmin |
+| `/resumes/:id.pdf` | `resumes#show` as PDF |
+| `/myc-adminit` | RailsAdmin (admins only) |
+| `/up` | Health check |
 
-`config/routes.rb` declares `root` twice. Rails uses the first one, `static_pages#about`.
+## Front-end assets
+
+- **Tailwind CSS 4** is built by `tailwindcss-rails` from `app/assets/tailwind/application.css` into `app/assets/builds/tailwind.css`. Shared classes (`btn-primary`, `input`, `card`…) are defined there with `@utility`.
+- **JavaScript** loads through importmap: Turbo, Stimulus and the app's Stimulus controllers. No bundler.
+- **RailsAdmin** has its own importmap (`config/importmap.rails_admin.rb`) and its Sass stylesheet is compiled by `dartsass-rails` from the `rails_admin` npm package into `app/assets/builds/rails_admin.css`. The app layout links only `tailwind.css` so Bootstrap from RailsAdmin never reaches app pages.
