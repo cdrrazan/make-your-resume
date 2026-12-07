@@ -92,7 +92,7 @@ RSpec.describe "Resumes" do
       end
 
       it "re-renders the form with errors when invalid" do
-        expect { post resumes_path, params: resume_params(resume: { fname: "" }) }
+        expect { post resumes_path, params: resume_params(fname: "") }
           .not_to change(Resume, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
