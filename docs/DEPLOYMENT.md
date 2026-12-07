@@ -1,39 +1,62 @@
 # Deployment
 
-The repo contains three deployment setups from different points in the project's history. None of them has been verified against the current code, so treat this as a description of what's in the repo, not a tested runbook.
+make-your-resume deploys as a Docker container with [Kamal 2](https://kamal-deploy.org). Kamal Proxy terminates SSL (Let's Encrypt) and Thruster sits in front of Puma inside the container.
 
-## Capistrano (VPS with Puma and Nginx)
+## What you need
 
-Files: `Capfile`, `config/deploy.rb`, `config/deploy/production.rb`, `config/deploy/staging.rb`, `config/nginx.conf`.
+- A Linux server reachable over SSH with Docker installed (Kamal can install it for you).
+- A container registry account (Docker Hub by default).
+- A PostgreSQL server the app can reach, with these databases created for the `RESUMES_DATABASE_USER` user: `resumes_production`, `resumes_production_cache`, `resumes_production_queue` and `resumes_production_cable`.
+- `config/master.key` locally, or `RAILS_MASTER_KEY` in your environment.
 
-- Plugins: `capistrano/rails`, `capistrano/bundler`, `capistrano/rvm`, `capistrano3-puma`.
-- `config/deploy.rb` defines one server with the `web`, `app` and `db` roles, deploys as user `rails` to `/home/rails/apps/resumes`, and runs Puma on a Unix socket at `shared/tmp/sockets/resumes-puma.sock`.
-- Before deploying, `deploy:check_revision` stops the deploy if local `HEAD` doesn't match `origin/master`.
-- After deploying, it compiles assets, cleans up old releases and restarts Puma.
-- `config/nginx.conf` proxies to that Puma socket.
+## Environment
+
+`config/deploy.yml` doesn't hard-code any server details. Export these before running Kamal (full descriptions in [CONFIGURATION.md](CONFIGURATION.md#deploy-time-read-by-kamal-from-your-shell)):
 
 ```bash
-bundle exec cap production deploy:initial   # first deploy (also starts Puma)
-bundle exec cap production deploy           # later deploys
+export KAMAL_IMAGE=your-registry-user/make-your-resume
+export KAMAL_WEB_HOST=203.0.113.10        # your server
+export KAMAL_REGISTRY_USERNAME=your-registry-user
+export KAMAL_REGISTRY_PASSWORD=...        # registry token
+export APP_HOST=resume.example.com        # public hostname
+export DB_HOST=db.internal                # PostgreSQL host
+export RESUMES_DATABASE_PASSWORD=...
+export MAILER_SENDER=no-reply@resume.example.com   # optional
 ```
 
-Before using it, update `server` and `repo_url` in `config/deploy.rb`. The `repo_url` still points at the old repository name (`cdrrazan/resumes`).
+`.kamal/secrets` reads `KAMAL_REGISTRY_PASSWORD`, `RESUMES_DATABASE_PASSWORD` and `RAILS_MASTER_KEY` (from `config/master.key`) without storing any values.
 
-On the server, set `RAILS_ENV=production` and a `secret_key_base` (see [CONFIGURATION.md](CONFIGURATION.md#secrets)), create `resumes_production` in PostgreSQL, and make sure `wkhtmltopdf` can run.
+## Deploying
 
-## Docker Compose
+```bash
+bin/kamal setup    # first deploy: installs Docker, boots Kamal Proxy and the app
+bin/kamal deploy   # later deploys
+```
 
-Files: `Dockerfile`, `docker-compose.yml`.
+On boot, `bin/docker-entrypoint` runs `bin/rails db:prepare`, which creates and migrates the databases. Useful aliases from `config/deploy.yml`:
 
-`docker-compose.yml` defines a `db` service (the `postgres` image) and a `web` service that builds the Dockerfile and runs `bundle exec rails s -p 3000 -b '0.0.0.0'` on port 3000.
+```bash
+bin/kamal console   # Rails console
+bin/kamal logs      # follow logs
+bin/kamal dbc       # database console
+```
 
-The files need fixes before they'll build and run:
+To make yourself an admin after the first deploy:
 
-- `Dockerfile` line 1 is `FROM RUBY:2.6.5`. Image names must be lowercase (`ruby:2.6.5`).
-- The last line is `ADD ./myapp`, which is missing a space (`ADD . /myapp`).
-- `config/database.yml` has no `host`, so the `web` container can't reach the `db` service. Set `DATABASE_URL=postgres://postgres@db/resumes_development` or similar.
-- Recent `postgres` images refuse to start without `POSTGRES_PASSWORD` (or `POSTGRES_HOST_AUTH_METHOD`).
+```bash
+bin/kamal app exec 'bin/rails runner "User.find_by!(email: %q(you@example.com)).update!(admin: true)"'
+```
+
+## The Docker image
+
+The `Dockerfile` is the Rails 8.1 production image plus what PDF rendering needs:
+
+- **Node.js and Debian's Chromium** in the base image. Puppeteer uses the system Chromium (`PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium`) and skips downloading its own (`PUPPETEER_SKIP_DOWNLOAD=true`).
+- **`npm ci`** in the build stage installs Puppeteer and RailsAdmin's Sass sources; `assets:precompile` then builds Tailwind and RailsAdmin's CSS.
+- The app runs as the non-root `rails` user, so Chrome runs with `--no-sandbox` (`GROVER_NO_SANDBOX=true`). Only the app's own resume HTML is ever rendered.
+
+CI builds the image on every pull request (the `docker` job in `.github/workflows/ci.yml`) without pushing it.
 
 ## Legacy CI files
 
-`.travis.yml` and `.gitlab-ci.yml` are kept for reference. Both run the RSpec suite against PostgreSQL on Ruby 2.6.5. The active pipeline is GitHub Actions (`.github/workflows/ci.yml`).
+`.travis.yml` and `.gitlab-ci.yml` are kept for reference only. They still target Ruby 2.6.5 and no longer match the app. The active pipeline is GitHub Actions (`.github/workflows/ci.yml`).
