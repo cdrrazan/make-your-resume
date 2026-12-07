@@ -88,7 +88,8 @@ production:
   primary: &primary_production
     <<: *default
     database: resumes_production
-    username: resumes
+    host: <%= ENV["DB_HOST"] %>
+    username: <%= ENV.fetch("RESUMES_DATABASE_USER", "resumes") %>
     password: <%= ENV["RESUMES_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
