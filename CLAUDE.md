@@ -69,7 +69,7 @@ bin/kamal deploy                # deploy (see docs/DEPLOYMENT.md)
 - Styling is Tailwind; shared classes live as `@utility` blocks in `app/assets/tailwind/application.css`. The app layout links only `tailwind.css`.
 - Queries that get reused go in scopes. Avoid N+1s with `includes`/`preload`.
 - Migrations must be reversible. Don't edit a migration that has already been merged; write a new one.
-- Secrets live in Rails credentials or ENV. Never commit them. Every ENV key goes in `docs/CONFIGURATION.md` (and `.env.example` once it exists) with a comment.
+- Secrets live in Rails credentials or ENV. Never commit them. Every ENV key goes in `docs/CONFIGURATION.md` and `.env.example`, with a comment.
 - PDF output comes from the shared `resumes/_resume` partial, rendered by `ResumePdf` in the `pdf` layout. Check the PDF whenever you change resume fields.
 - Every resume action works on `current_user.resume`; keep it that way, never `Resume.find(params[:id])`.
 
