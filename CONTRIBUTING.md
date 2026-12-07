@@ -6,18 +6,17 @@ Thanks for taking the time to contribute! This guide covers everything you need 
 
 You'll need:
 
-- Ruby **2.6.5** (see `.ruby-version`)
-- Bundler **1.17.3** (the version in `Gemfile.lock`)
+- Ruby **3.4.13** (see `.ruby-version`)
+- Node.js **22** (see `.nvmrc`) and npm
 - PostgreSQL running locally
-- `wkhtmltopdf` (bundled through the `wkhtmltopdf-binary` gem; install it system-wide if the bundled binary doesn't run on your OS)
+- Chrome or Chromium for PDF rendering (`npm install` downloads one for Puppeteer)
 
 ```bash
 git clone https://github.com/cdrrazan/make-your-resume.git
 cd make-your-resume
-gem install bundler -v 1.17.3
-bundle install
-bin/rails db:setup
-bin/rails server
+npm install
+bin/setup --skip-server
+bin/dev
 ```
 
 The app runs at <http://localhost:3000>.
@@ -42,18 +41,26 @@ Use [Conventional Commits](https://www.conventionalcommits.org/). One concern pe
 ```
 feat(resume): add a summary section
 fix(pdf): keep long project descriptions on one page
-docs: explain the wkhtmltopdf setup
+docs: explain the Chromium setup for PDFs
 ```
 
 Allowed types: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`, `build`, `ci`, `perf`.
 
 ## Code style
 
-The project uses [RuboCop](https://rubocop.org/), configured in `.rubocop.yml`.
+The project uses [RuboCop](https://rubocop.org/) with the [rails-omakase](https://github.com/rails/rubocop-rails-omakase) style, configured in `.rubocop.yml`.
 
 ```bash
-bundle exec rubocop        # check
-bundle exec rubocop -a     # safe autocorrect
+bin/rubocop        # check
+bin/rubocop -a     # safe autocorrect
+```
+
+Security checks:
+
+```bash
+bin/brakeman
+bin/bundler-audit
+bin/importmap audit
 ```
 
 ### Naming conventions
@@ -65,10 +72,12 @@ bundle exec rubocop -a     # safe autocorrect
 - File paths match the constant they define
 - Controllers are plural (`ResumesController`), models are singular (`Resume`)
 - Keep controller actions RESTful; add a new controller rather than a custom action
+- Stimulus controllers are `kebab-case` in markup (`nested_form_controller.js` → `data-controller="nested-form"`)
+- Business logic that isn't a model concern goes in `app/services` with a single public method
 
 ### Comments
 
-- Add YARD docs (summary line, `@param`, `@return`) to classes, modules and public methods.
+- Add YARD docs (summary line, `@param`, `@return`) to classes, modules and public methods, and JSDoc to Stimulus controllers.
 - Inline comments explain *why*, not *what*.
 - Don't leave commented-out code behind; git history keeps it.
 
@@ -77,13 +86,15 @@ bundle exec rubocop -a     # safe autocorrect
 Specs live in `spec/` and use RSpec. Write the failing spec first, then the code.
 
 ```bash
-RAILS_ENV=test bin/rails db:create db:schema:load
+bin/rails db:test:prepare
 bundle exec rspec
 ```
 
+`bin/ci` runs setup, RuboCop, RSpec and the security scans together, the same checks CI runs.
+
 ## Pull requests
 
-1. Make sure specs pass and RuboCop is clean.
+1. Make sure `bin/ci` passes (specs, RuboCop, security scans).
 2. Update `README.md`, `docs/` and `.env.example` if behaviour, config or commands changed.
 3. Add a line under `Unreleased` in `CHANGELOG.md` for user-facing changes.
 4. Open the PR against `master` and fill in the template.
