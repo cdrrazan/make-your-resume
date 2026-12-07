@@ -6,7 +6,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "puppeteer": "^24.43.1",
+    "puppeteer": "^26.0.0",
     "rails_admin": "~3.3.1"
   }
 }
