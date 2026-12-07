@@ -49,7 +49,7 @@ make-your-resume is a self-hostable Rails app for building a personal resume. Yo
 | PDF | Grover + Puppeteer (headless Chrome) | 2.0 / 24 |
 | Admin | RailsAdmin (+ dartsass-rails for its styles) | 3.3 |
 | Jobs, cache, cable | Solid Queue, Solid Cache, Solid Cable | |
-| Tests | RSpec, FactoryBot, Capybara | |
+| Tests | RSpec, FactoryBot, Capybara, Cuprite (headless Chrome) | |
 | Quality | RuboCop (rails-omakase), Brakeman, bundler-audit | |
 | Deploy | Kamal 2, Docker, Thruster | |
 
@@ -133,6 +133,8 @@ Admins see an **Admin** link in the navbar, which opens `/myc-adminit`.
 bin/rails db:test:prepare
 bundle exec rspec
 ```
+
+System specs in `spec/system` drive the app with Capybara. Specs tagged `js: true` run in headless Chrome through Cuprite, so they need Chrome or Chromium installed; set `HEADLESS=false` to watch them run.
 
 ### Linting and security checks
 

@@ -9,7 +9,7 @@ You'll need:
 - Ruby **3.4.13** (see `.ruby-version`)
 - Node.js **22** (see `.nvmrc`) and npm
 - PostgreSQL running locally
-- Chrome or Chromium for PDF rendering (`npm install` downloads one for Puppeteer)
+- Google Chrome or Chromium, for PDF rendering and the JavaScript system specs
 
 ```bash
 git clone https://github.com/cdrrazan/make-your-resume.git
@@ -89,6 +89,10 @@ Specs live in `spec/` and use RSpec. Write the failing spec first, then the code
 bin/rails db:test:prepare
 bundle exec rspec
 ```
+
+System specs in `spec/system` drive the app with Capybara. Specs tagged `js: true` run in headless Chrome through Cuprite, so they need Chrome or Chromium installed; set `HEADLESS=false` to watch them run.
+
+Anything that depends on Stimulus or other JavaScript needs a `js: true` system spec. Cuprite fails the spec on any uncaught JavaScript error.
 
 `bin/ci` runs setup, RuboCop, RSpec and the security scans together, the same checks CI runs.
 

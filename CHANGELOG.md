@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `admin` flag on users; only admins can open the RailsAdmin dashboard.
 - Delete-account section in account settings.
 - `/up` health check.
-- RSpec suite covering models, requests (including ownership checks) and PDF rendering.
+- RSpec suite covering models, requests (including ownership checks), PDF rendering, and system specs for the resume form (in headless Chrome through Cuprite) and the sign-in flows.
 - Contributing guide, code of conduct, security policy and this changelog.
 - Issue forms, pull request template, CODEOWNERS and Dependabot for bundler, npm and GitHub Actions.
 

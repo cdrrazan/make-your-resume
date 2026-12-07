@@ -20,7 +20,7 @@ npm install                     # Puppeteer + RailsAdmin's Sass sources
 bin/setup --skip-server         # gems, database
 bin/dev                         # Puma + Tailwind + Dart Sass watchers on :3000
 bin/rails db:test:prepare       # prepare the test database
-bundle exec rspec               # tests
+bundle exec rspec               # tests (system specs tagged js: true need Chrome)
 bin/rubocop                     # lint (bin/rubocop -a to autocorrect)
 bin/brakeman                    # security scan
 bin/bundler-audit               # gem vulnerabilities
