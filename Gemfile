@@ -74,4 +74,6 @@ end
 group :test do
   # Drive the app in feature specs [https://github.com/teamcapybara/capybara]
   gem "capybara"
+  # Runs JavaScript system specs in headless Chrome over CDP [https://github.com/rubycdp/cuprite]
+  gem "cuprite"
 end
