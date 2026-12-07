@@ -14,6 +14,12 @@ RSpec.describe Experience do
     expect(build(:experience, enddate: nil)).to be_valid
   end
 
+  it "ignores project rows left completely blank in the form" do
+    experience = build(:experience, projects_attributes: [ { pname: "", description: "", startdate: "", enddate: "" } ])
+
+    expect(experience.projects).to be_empty
+  end
+
   it "deletes its projects when deleted" do
     project = create(:project)
 

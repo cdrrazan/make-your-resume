@@ -27,6 +27,7 @@ class Experience < ApplicationRecord
   has_many :projects, inverse_of: :experience, dependent: :destroy
 
   # Lets the resume form create, update and remove projects inside each
-  # experience in a single submission (Cocoon nested fields).
-  accepts_nested_attributes_for :projects, allow_destroy: true
+  # experience in a single submission. Rows left completely blank are
+  # skipped, since projects are optional.
+  accepts_nested_attributes_for :projects, allow_destroy: true, reject_if: :all_blank
 end
