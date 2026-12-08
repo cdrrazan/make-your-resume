@@ -3,10 +3,10 @@
   "private": true,
   "description": "Node dependencies for server-side PDF rendering (Grover drives Puppeteer).",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "dependencies": {
-    "puppeteer": "^24.43.1",
+    "puppeteer": "^26.0.0",
     "rails_admin": "~3.3.1"
   }
 }

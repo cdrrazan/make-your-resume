@@ -7,7 +7,7 @@ Thanks for taking the time to contribute! This guide covers everything you need 
 You'll need:
 
 - Ruby **3.4.13** (see `.ruby-version`)
-- Node.js **22** (see `.nvmrc`) and npm
+- Node.js **22.12 or newer** (see `.nvmrc`) and npm
 - PostgreSQL running locally
 - Google Chrome or Chromium, for PDF rendering and the JavaScript system specs
 

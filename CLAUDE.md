@@ -13,7 +13,7 @@ Project instructions for Claude Code. Follow everything here unless I say otherw
 
 ## Commands
 
-These need Ruby 3.4.13, Node 22 and a local PostgreSQL.
+These need Ruby 3.4.13, Node 22.12+ and a local PostgreSQL.
 
 ```bash
 npm install                     # Puppeteer + RailsAdmin's Sass sources
@@ -45,7 +45,7 @@ bin/kamal deploy                # deploy (see docs/DEPLOYMENT.md)
 - DB column names like `fname`, `pname`, `jobdetail` predate the Rails 8 upgrade and are kept for existing data. Don't rename them without a migration plan and approval.
 - Migrations from 2018 are excluded from RuboCop and must stay untouched.
 - `country` holds ISO codes for new resumes and free text for old ones; use `Resume#country_name` to display it.
-- Puppeteer's transitive npm dependencies carry advisories with no compatible fix yet (see the upgrade PR). Recheck with `npm audit` when bumping Puppeteer.
+- Puppeteer 26 is ESM-only; Grover `require()`s it, so Node must be 22.12 or newer. `npm audit` still reports a low-severity Turbo advisory through RailsAdmin's npm package, with no fix yet.
 - `.travis.yml` and `.gitlab-ci.yml` are legacy and target Ruby 2.6.5; GitHub Actions is the real CI.
 
 ## Code standards

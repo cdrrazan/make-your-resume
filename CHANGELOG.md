@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deployment moved from Capistrano to Kamal 2 with a production Dockerfile.
 - RuboCop now uses rubocop-rails-omakase; CI runs Brakeman, bundler-audit, importmap audit, RSpec and a Docker build.
 - Rewrote the README and the docs in `docs/` for the new stack.
+- Upgraded Puppeteer to 26, which clears the high-severity npm advisories in its dependencies. Node.js 22.12 or newer is now required, and the Docker image takes Node from the official `node` image.
+- Bumped the GitHub Actions used in CI: checkout 7, cache 6, setup-node 7, setup-buildx-action 4, build-push-action 7.
 
 ### Added
 
