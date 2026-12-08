@@ -82,7 +82,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture.
 
 - Ruby **3.4.13** (pinned in `.ruby-version`)
 - PostgreSQL, running locally and reachable by your system user
-- Node.js **22** (pinned in `.nvmrc`) and npm, for Puppeteer and RailsAdmin's styles
+- Node.js **22.12 or newer** (pinned in `.nvmrc`) and npm, for Puppeteer and RailsAdmin's styles
 - Google Chrome or Chromium. `npm install` downloads one for Puppeteer; to use a system install instead, set `PUPPETEER_EXECUTABLE_PATH`
 
 ### Installation
