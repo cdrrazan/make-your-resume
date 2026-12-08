@@ -36,7 +36,7 @@ bin/kamal deploy                # deploy (see docs/DEPLOYMENT.md)
 3. **Small, atomic commits.** One concern per commit, using Conventional Commits:
    `feat:` `fix:` `refactor:` `test:` `docs:` `style:` `chore:` `build:` `ci:` `perf:`
    Example: `feat(resume): add a summary section`
-4. **Branches:** `master` is the default branch and always deployable. Work on `feat/<slug>`, `fix/<slug>` or `chore/<slug>`, and merge via PR. Never force-push `master`.
+4. **Branches:** `main` is the default branch and always deployable; `develop` is the integration branch. Branch from `develop` as `feat/<slug>`, `fix/<slug>`, `chore/<slug>` or `docs/<slug>`, and open PRs into `develop`; `develop` is merged into `main` for releases. Never force-push `main` or `develop`.
 5. **Ask before:** adding a dependency, changing the DB schema in a destructive way, changing public routes or env var names, upgrading Ruby/Rails, or any architectural change.
 6. **Don't guess.** If context is missing, ask. Never invent URLs, credentials, version history or features in docs.
 
