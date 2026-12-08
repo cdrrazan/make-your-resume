@@ -7,6 +7,12 @@
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
 ARG RUBY_VERSION=3.4.13
+ARG NODE_VERSION=22
+
+# Puppeteer needs Node 22.12 or newer, and Debian's nodejs package is older,
+# so Node comes from the official image instead.
+FROM docker.io/library/node:$NODE_VERSION-slim AS node
+
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
@@ -15,9 +21,14 @@ WORKDIR /rails
 # Install base packages. Node.js and Chromium are needed at runtime: Grover
 # drives Chromium through Puppeteer to render resume PDFs.
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 postgresql-client nodejs chromium fonts-liberation && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 postgresql-client chromium fonts-liberation && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
+    node --version && npm --version
 
 # Set production environment variables and enable jemalloc for reduced memory usage and latency.
 # Puppeteer uses the Debian Chromium instead of downloading its own.

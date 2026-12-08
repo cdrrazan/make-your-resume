@@ -51,7 +51,7 @@ bin/kamal app exec 'bin/rails runner "User.find_by!(email: %q(you@example.com)).
 
 The `Dockerfile` is the Rails 8.1 production image plus what PDF rendering needs:
 
-- **Node.js and Debian's Chromium** in the base image. Puppeteer uses the system Chromium (`PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium`) and skips downloading its own (`PUPPETEER_SKIP_DOWNLOAD=true`).
+- **Node.js 22 (copied from the official `node` image) and Debian's Chromium** in the base image. Puppeteer 26 is ESM-only, and Grover loads it with `require()`, which needs Node 22.12 or newer; Debian's `nodejs` package is older. Puppeteer uses the system Chromium (`PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium`) and skips downloading its own (`PUPPETEER_SKIP_DOWNLOAD=true`).
 - **`npm ci`** in the build stage installs Puppeteer and RailsAdmin's Sass sources; `assets:precompile` then builds Tailwind and RailsAdmin's CSS.
 - The app runs as the non-root `rails` user, so Chrome runs with `--no-sandbox` (`GROVER_NO_SANDBOX=true`). Only the app's own resume HTML is ever rendered.
 
