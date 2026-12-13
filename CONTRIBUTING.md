@@ -1,6 +1,6 @@
 # Contributing to make-your-resume
 
-Thanks for taking the time to contribute! This guide covers everything you need to get a change from your machine into `master`.
+Thanks for taking the time to contribute! This guide covers everything you need to get a change from your machine into `develop`.
 
 ## Getting set up
 
@@ -23,7 +23,7 @@ The app runs at <http://localhost:3000>.
 
 ## Branches
 
-`master` is the default branch and should always be deployable. Create a branch from it for every change:
+`main` is the default branch and always deployable. Day-to-day work lands on `develop`, which is merged into `main` for releases. Create a branch from `develop` for every change:
 
 | Type of change | Branch name |
 |---|---|
@@ -32,7 +32,7 @@ The app runs at <http://localhost:3000>.
 | Tooling, config, chores | `chore/<short-slug>` |
 | Documentation | `docs/<short-slug>` |
 
-Never force-push `master`.
+Never force-push `main` or `develop`.
 
 ## Commit messages
 
@@ -101,7 +101,7 @@ Anything that depends on Stimulus or other JavaScript needs a `js: true` system 
 1. Make sure `bin/ci` passes (specs, RuboCop, security scans).
 2. Update `README.md`, `docs/` and `.env.example` if behaviour, config or commands changed.
 3. Add a line under `Unreleased` in `CHANGELOG.md` for user-facing changes.
-4. Open the PR against `master` and fill in the template.
+4. Open the PR against `develop` and fill in the template.
 
 ## Supporting the project
 
